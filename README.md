@@ -1,8 +1,10 @@
 # ElevenLabs TTS Skill
 
-用 **Eleven v4 Turbo** 把中文或多语种台词合成为 MP3 或裸 PCM。支持 ElevenLabs 官方直连和 OpenRouter 中转。可直接运行 Python 脚本，也可让 Agent 挑选音色、标注情绪并生成配音。
+用 **Eleven v4 Turbo** 把中文或多语种台词合成为 MP3 或裸 PCM。支持 ElevenLabs 官方直连和 OpenRouter 中转。通过 Skill 配音时，Agent 会按人物关系、说话目的和情绪转折选音，安排重音、停顿和呼吸。直接运行 Python 脚本会原样提交台词。
 
 **音色列表与试听**　[Infinity（19 个，含默认音色 Talia）](references/voices-infinity.md) · [中文公开音色（20 个）](references/voices-chinese.md) · [OpenRouter 预设（21 个）](references/voices-premade.md) · [官方 Voice Library](https://elevenlabs.io/app/voice-library)
+
+**自动增强与示例**　[表演指南与中文成稿](references/performance-guide.md) · [16 类音频标签与表演提示](references/audio-tags.md)
 
 ## 快速开始
 
@@ -105,13 +107,34 @@ python3 scripts/elevenlabs-tts.py '请跟着提示慢慢呼吸。' \
 
 仓库根目录就是 Skill 目录。将整个仓库放入 Agent 的 Skills 目录并命名为 `elevenlabs-tts`，例如 `~/.codex/skills/elevenlabs-tts/SKILL.md`。保留同级的 `scripts/`、`references/` 和 `agents/`。若安装了独立副本，凭据来自该副本的 `.env` 或 Agent 进程环境。
 
+> 请用 $elevenlabs-tts 配这句对白。她等了很久，见到人回来才放心，嘴上还在埋怨。「你怎么才回来，我还以为你不回来了。算了，快进来吧，外面冷。」
+
 > 请用 $elevenlabs-tts 把旁白.txt 配成温柔的普通话女声，原文直读，输出到 audio/intro.mp3。
 
 > 请用 $elevenlabs-tts 给这段台词标注英文情感标签，只返回文本。
 
 > 请用 $elevenlabs-tts 推荐三款适合纪录片的中文男声，给我已有的试听链接。
 
-Agent 会按角色、语言和场景选音，中文台词优先考虑中文公开音色，并根据语境适度添加[音频标签](references/audio-tags.md)。只查音色、听已有样音或标注台词时不会合成。直接使用[脚本](scripts/elevenlabs-tts.py)始终原样提交文本，原文中的方括号标签仍可能由模型解释。
+### 自动增强如何工作
+
+只提供台词即可。Agent 优先挑选符合角色常态的声音，中文优先考虑中文公开音色。给出听众、人物关系或情境时，Agent 可以进一步区分字面语气和潜台词。例如，上面的对白可在「我还以为」处放软声音，到「算了」前才松一口气。
+
+```text
+[trying to sound annoyed, hiding her relief]你怎么才回来……
+[voice softening]我还以为你不回来了。
+[exhales]算了，[gently]快进来吧，外面冷。
+```
+
+| 用户要求 | Agent 处理方式 |
+| --- | --- |
+| 普通配音 | 保留全部用词、数字、专名和已有标签。按场景加入英文提示，可微调标点和普通英文词的重音大小写。通篇平稳时允许不加标签。 |
+| 只允许加标签 | 只插入提示，保留所有原字符，包括标点、空格、换行和大小写。 |
+| 原文直读 | 跳过增强，原样提交。已有方括号内容仍可能由模型解释。 |
+| 只返回标注稿、查音色或听已有样音 | 返回文本或链接，不调用合成服务。 |
+
+只要标注稿时也可以指定允许改动的范围。比如「只加标签，原标点不动，只返回文本」会保留原文格式，不发起合成。
+
+普通单段配音默认只提交一次。增强由当前 Agent 完成，不另调语言模型。稳定性和相似度默认沿用服务端设置。查看[表演指南](references/performance-guide.md)了解怎样处理日常对白、情绪失控与抒情旁白。直接运行[脚本](scripts/elevenlabs-tts.py)时，请自行传入希望模型使用的最终文本。
 
 ## 接口与常见问题
 
