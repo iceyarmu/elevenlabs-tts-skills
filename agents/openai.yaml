@@ -1,0 +1,4 @@
+interface:
+  display_name: "ElevenLabs TTS"
+  short_description: "用 Eleven v4 Turbo 选音色、标注情绪并配音，支持官方与 OpenRouter"
+  default_prompt: "请用 $elevenlabs-tts 选择合适的音色，为这段台词标注自然的情绪并生成 MP3。"

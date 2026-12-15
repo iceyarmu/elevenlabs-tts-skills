@@ -1,0 +1,31 @@
+# OpenRouter 预设音色
+
+2026-12-15 核对了 [OpenRouter 模型元数据](https://openrouter.ai/api/v1/audio/speech/models/elevenlabs/eleven-v4-turbo)的 21 个预设名与 [ElevenLabs 预设音色](https://api.elevenlabs.io/v1/voices)的 ID、性别、口音和样音。用 OpenRouter 时可传预设名（如 `--provider openrouter --voice george`），官方直连要传 Voice ID。
+
+[官方公告](https://elevenlabs.io/docs/help-center/product/voices/my-voices/what-are-default-voices)说明旧 Default 只对 2026 年 3 月以前注册的部分账号开放，将于 2026 年 12 月 31 日到期。OpenRouter 预设名的后续可用性以该通道为准。需要新音色时可查[对应的 Infinity ID](voices-infinity.md)，Adam、Bella 暂无官方建议。中文表中的 [Adam](voices-chinese.md) 是另一款音色。
+
+「试听」为官方公开样音。只有「详情」时请在音色页试听，可能需要登录。场景为选音建议。
+
+| 名称 | 预设名 | Voice ID | 性别 | 语言 / 口音 | 声音特点 | 适用场景 | Infinity 建议 | 试听或详情 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Roger | `roger` | `CwhRBWXzGAHq8TQ4Fs17` | 男 | 英语 / 美式 | 闲适、有共鸣 | 自然对话、访谈 | Darian | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/CwhRBWXzGAHq8TQ4Fs17/58ee3ff5-f6f2-4628-93b8-e38eb31806b0.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=CwhRBWXzGAHq8TQ4Fs17) |
+| Sarah | `sarah` | `EXAVITQu4vr4xnSDxMaL` | 女 | 英语 / 美式 | 成熟自信，令人安心 | 节目串场、温和旁白 | Talia | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/EXAVITQu4vr4xnSDxMaL/01a3e33c-6e99-4ee7-8543-ff2216a32186.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=EXAVITQu4vr4xnSDxMaL) |
+| Laura | `laura` | `FGY2WhTYpPnrIDTdsKH5` | 女 | 英语 / 美式 | 热情俏皮，个性鲜明 | 短视频、活力主持 | Elara | [详情](https://elevenlabs.io/app/voice-lab?voiceId=FGY2WhTYpPnrIDTdsKH5) |
+| Charlie | `charlie` | `IKne3meq5aSn9XLyUdCD` | 男 | 英语 / 澳式 | 深沉有力，自信活跃 | 朋友对话、娱乐节目 | Baxter | [详情](https://elevenlabs.io/app/voice-lab?voiceId=IKne3meq5aSn9XLyUdCD) |
+| George | `george` | `JBFqnCBsd6RMkjVDRZzb` | 男 | 英语 / 英式 | 温暖成熟，叙事感强 | 故事、有声书 | Eldrin | [详情](https://elevenlabs.io/app/voice-lab?voiceId=JBFqnCBsd6RMkjVDRZzb) |
+| Callum | `callum` | `N2lVS1w4EtoT3dr4eOWO` | 男 | 英语 / 美式 | 沙哑诙谐 | 喜剧、角色对白 | Callum | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/N2lVS1w4EtoT3dr4eOWO/ac833bd8-ffda-4938-9ebc-b0f99ca25481.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=N2lVS1w4EtoT3dr4eOWO) |
+| River | `river` | `SAz9YHcvj6GT2YYXdXww` | 中性 | 英语 / 美式 | 平静中性，条理分明 | 信息提示、助手 | Elowen | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/SAz9YHcvj6GT2YYXdXww/e6c95f0b-2227-491a-b3d7-2249240decb7.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=SAz9YHcvj6GT2YYXdXww) |
+| Harry | `harry` | `SOYHLrjzK2X1ezoPC6cr` | 男 | 英语 / 美式 | 粗粝，情绪强烈 | 戏剧独白、冒险角色 | Kaelen | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/SOYHLrjzK2X1ezoPC6cr/86d178f6-f4b6-4e0e-85be-3de19f490794.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=SOYHLrjzK2X1ezoPC6cr) |
+| Liam | `liam` | `TX3LPaxmHKxFdv7VOQHJ` | 男 | 英语 / 美式 | 年轻自信，活力足 | 社交媒体、活动宣传 | Lawrence | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/63148076-6363-42db-aea8-31424308b92c.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=TX3LPaxmHKxFdv7VOQHJ) |
+| Alice | `alice` | `Xb7hH8MSUJpSbSDYk0k2` | 女 | 英语 / 英式 | 清晰专业，善于引导 | 教学、科普 | Alicia | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/Xb7hH8MSUJpSbSDYk0k2/d10f7534-11f6-41fe-a012-2de1e482d336.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=Xb7hH8MSUJpSbSDYk0k2) |
+| Matilda | `matilda` | `XrExE9yKIg1WjnnlVkGX` | 女 | 英语 / 美式 | 明朗干练 | 知识解说、培训 | Maisie | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/XrExE9yKIg1WjnnlVkGX/b930e18d-6b4d-466e-bab2-0ae97c6d8535.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=XrExE9yKIg1WjnnlVkGX) |
+| Will | `will` | `bIHbv24MWmeRgasZH58o` | 男 | 英语 / 美式 | 轻松乐观 | 日常聊天、播客 | Warren | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/bIHbv24MWmeRgasZH58o/8caf8f3d-ad29-4980-af41-53f20c72d7a4.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=bIHbv24MWmeRgasZH58o) |
+| Jessica | `jessica` | `cgSgspJ2msm6clMCkdW9` | 女 | 英语 / 美式 | 明亮温暖，带俏皮感 | 亲友对话、轻喜剧 | Jade | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/cgSgspJ2msm6clMCkdW9/56a97bf8-b69b-448f-846c-c3a11683d45a.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=cgSgspJ2msm6clMCkdW9) |
+| Eric | `eric` | `cjVigY5qzO86Huf0OWal` | 男 | 英语 / 美式 | 顺滑稳重 | 客服、产品介绍 | Eddie | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/cjVigY5qzO86Huf0OWal/d098fda0-6456-4030-b3d8-63aa048c9070.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=cjVigY5qzO86Huf0OWal) |
+| Bella | `bella` | `hpp4J3VqNfWAUOO0d1Us` | 女 | 英语 / 美式 | 明快温和，表达专业 | 课程、说明视频 | 未注明 | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/hpp4J3VqNfWAUOO0d1Us/dab0f5ba-3aa4-48a8-9fad-f138fea1126d.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=hpp4J3VqNfWAUOO0d1Us) |
+| Chris | `chris` | `iP95p4xoKVk53GoZ742B` | 男 | 英语 / 美式 | 随和自然，口语感强 | 访谈、生活分享 | Caleb | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/iP95p4xoKVk53GoZ742B/3f4bde72-cc48-40dd-829f-57fbf906f4d7.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=iP95p4xoKVk53GoZ742B) |
+| Brian | `brian` | `nPczCjzI2devNBz1zQrb` | 男 | 英语 / 美式 | 低沉浑厚，富有安抚感 | 深夜电台、故事 | Sawyer | [详情](https://elevenlabs.io/app/voice-lab?voiceId=nPczCjzI2devNBz1zQrb) |
+| Daniel | `daniel` | `onwK4e9ZLuTAKqWW03F9` | 男 | 英语 / 英式 | 正式平稳，播音感强 | 新闻、专题报道 | Finley | [详情](https://elevenlabs.io/app/voice-lab?voiceId=onwK4e9ZLuTAKqWW03F9) |
+| Lily | `lily` | `pFZP5JQG7iQjIQuC4Bku` | 女 | 英语 / 英式 | 柔润有表现力 | 文学、人物故事 | Florence | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/pFZP5JQG7iQjIQuC4Bku/89b68b35-b3dd-4348-a84a-a3c13a3c2b30.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=pFZP5JQG7iQjIQuC4Bku) |
+| Adam | `adam` | `pNInz6obpgDQGcFmaJgB` | 男 | 英语 / 美式 | 坚定有力，存在感强 | 短片开场、宣传解说 | 未注明 | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/pNInz6obpgDQGcFmaJgB/d6905d7a-dd26-4187-bfff-1bd3a5ea7cac.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=pNInz6obpgDQGcFmaJgB) |
+| Bill | `bill` | `pqHfZKP75CvOlQylNhV4` | 男 | 英语 / 美式 | 年长沉稳，咬字利落 | 广告、长者角色 | Wyatt | [试听](https://storage.googleapis.com/eleven-public-prod/premade/voices/pqHfZKP75CvOlQylNhV4/d782b3ff-84ba-4029-848c-acf01285524d.mp3) · [详情](https://elevenlabs.io/app/voice-lab?voiceId=pqHfZKP75CvOlQylNhV4) |
