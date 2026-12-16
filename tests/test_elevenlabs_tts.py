@@ -1,4 +1,4 @@
-"""离线测试，使用真实 HTTP 响应解析器，不连接外部服务。"""
+"""Offline unit tests using the real HTTP response parser without external network calls."""
 
 import errno
 import http.client
@@ -22,7 +22,7 @@ DIRECT = {"ELEVENLABS_API_KEY": "test-eleven-secret"}
 ROUTER = {"OPENROUTER_API_KEY": "test-router-secret"}
 BOTH = {**DIRECT, **ROUTER}
 ID3 = b"ID3\x04\0\0\0\0\0\x04test"
-# MPEG-1 Layer III, 44.1 kHz, 128 kbps，分别不带和带一个填充字节。
+# MPEG-1 Layer III, 44.1 kHz, 128 kbps, without and with a single padding byte.
 FRAME = b"\xff\xfb\x90\xc4" + bytes(413)
 PADDED_FRAME = b"\xff\xfb\x92\xc4" + bytes(414)
 MP3 = ID3 + FRAME + PADDED_FRAME

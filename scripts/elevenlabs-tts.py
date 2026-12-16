@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""通过 ElevenLabs 或 OpenRouter 的 HTTP 接口使用 Eleven v4 Turbo 合成语音。"""
+"""Synthesize speech with Eleven v4 Turbo via the ElevenLabs or OpenRouter HTTP API."""
 
 import argparse
 import errno
@@ -25,51 +25,64 @@ FORMATS = {"mp3": "mp3_44100_128", "pcm": "pcm_24000"}
 
 
 class SynthesisError(Exception):
-    """可直接向调用者报告的合成错误。"""
+    """Synthesis error that can be reported directly to the caller."""
 
 
 class TTSParser(argparse.ArgumentParser):
     def error(self, message):
-        self.exit(2, f"参数错误，{message}\n")
+        self.exit(2, f"Argument error: {message}\n")
 
 
 def parse_args(argv):
     parser = TTSParser(description=__doc__, allow_abbrev=False)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("content", nargs="?", help="要朗读的文本，可含英文音频标签")
-    source.add_argument("--input", type=Path, metavar="PATH", help="从 UTF-8 纯文本文件读取台词")
-    parser.add_argument(
-        "--voice", default=DEFAULT_VOICE, help="Voice ID，默认 Talia。OpenRouter 也接受预设名称"
+    source.add_argument("content", nargs="?", help="Text to speak; may include English audio tags")
+    source.add_argument(
+        "--input", type=Path, metavar="PATH", help="Read script from a UTF-8 plain text file"
     )
-    parser.add_argument("--provider", choices=("auto", *KEYS), default="auto", help="默认自动选择，优先官方")
-    parser.add_argument("--output", type=Path, help="输出 .mp3 或 .pcm，省略时在临时目录创建 MP3")
-    parser.add_argument("--language", help="ISO 639-1 语言代码，如 zh、en，默认自动识别")
-    parser.add_argument("--stability", type=float, help="稳定性，0–1")
-    parser.add_argument("--similarity", type=float, help="音色相似度，0–1")
-    parser.add_argument("--seed", type=int, help="随机种子，0–4294967295")
+    parser.add_argument(
+        "--voice",
+        default=DEFAULT_VOICE,
+        help="Voice ID (default: Talia). OpenRouter also accepts preset names",
+    )
+    parser.add_argument(
+        "--provider",
+        choices=("auto", *KEYS),
+        default="auto",
+        help="Provider to use (default: auto, preferring ElevenLabs)",
+    )
+    parser.add_argument(
+        "--output", type=Path, help="Output .mp3 or .pcm path; defaults to a temporary MP3"
+    )
+    parser.add_argument(
+        "--language", help="ISO 639-1 language code (e.g., zh, en); auto-detected by default"
+    )
+    parser.add_argument("--stability", type=float, help="Stability, 0-1")
+    parser.add_argument("--similarity", type=float, help="Voice similarity, 0-1")
+    parser.add_argument("--seed", type=int, help="Random seed, 0-4294967295")
     args = parser.parse_args(argv)
     if args.input is not None:
         try:
             with args.input.open(encoding="utf-8-sig", newline="") as file:
                 args.content = file.read(max(LIMITS.values()) + 1)
         except UnicodeDecodeError:
-            parser.error(f"输入文件需要使用 UTF-8 编码，{args.input}")
+            parser.error(f"Input file must be UTF-8 encoded: {args.input}")
         except OSError as exc:
-            parser.error(f"无法读取输入文件，{exc}")
+            parser.error(f"Failed to read input file: {exc}")
     if not args.content.strip():
-        parser.error("合成文本不能为空")
+        parser.error("Input text cannot be empty")
     args.format = args.output.suffix.lower()[1:] if args.output is not None else "mp3"
     if args.format not in FORMATS:
-        parser.error("--output 仅支持 .mp3 或 .pcm")
+        parser.error("--output only supports .mp3 or .pcm")
     for name in ("stability", "similarity"):
         value = getattr(args, name)
         if value is not None and not 0 <= value <= 1:
-            parser.error(f"--{name} 必须在 0–1 之间")
+            parser.error(f"--{name} must be between 0 and 1")
     if args.seed is not None and not 0 <= args.seed <= 4294967295:
-        parser.error("--seed 必须在 0–4294967295 之间")
+        parser.error("--seed must be between 0 and 4294967295")
     if args.language is not None:
         if not (len(args.language) == 2 and args.language.isascii() and args.language.isalpha()):
-            parser.error("--language 需要两个字母的语言代码，如 zh 或 en")
+            parser.error("--language requires a two-letter language code such as zh or en")
         args.language = args.language.lower()
     return args
 
@@ -92,9 +105,9 @@ def select_provider(provider, config):
         for name, key in KEYS.items():
             if config[key]:
                 return name
-        raise SynthesisError("请设置 ELEVENLABS_API_KEY 或 OPENROUTER_API_KEY")
+        raise SynthesisError("Set ELEVENLABS_API_KEY or OPENROUTER_API_KEY")
     if not config[KEYS[provider]]:
-        raise SynthesisError(f"使用 {provider} 需要设置 {KEYS[provider]}")
+        raise SynthesisError(f"{KEYS[provider]} is required when using {provider}")
     return provider
 
 
@@ -108,7 +121,9 @@ def router_url(base):
         or url.fragment
         or "\\" in url.netloc
     ):
-        raise SynthesisError(f"{BASE} 应为不含凭据、查询参数和片段的 HTTP(S) 基础地址")
+        raise SynthesisError(
+            f"{BASE} must be an HTTP(S) base URL without credentials, query parameters, or fragments"
+        )
     return url._replace(path=url.path.rstrip("/") + "/audio/speech")
 
 
@@ -153,7 +168,7 @@ def error_detail(raw, *, require_json=False):
     try:
         data = json.loads(text)
     except (ValueError, RecursionError):
-        return None if require_json else (text or "服务端未返回错误详情")
+        return None if require_json else (text or "Server returned no error details")
     if not isinstance(data, dict):
         return text
     request_id = data.get("request_id")
@@ -173,22 +188,22 @@ def error_detail(raw, *, require_json=False):
 
 
 def mp3_frame_size(header):
-    """只识别请求的 MPEG-1 Layer III，44100 Hz、128 kbps，帧长含可选填充字节。"""
+    """Match requested MPEG-1 Layer III, 44100 Hz, 128 kbps frames including optional padding."""
     if len(header) < 4 or header[:2] not in (b"\xff\xfa", b"\xff\xfb") or (header[2] & 0xFC) != 0x90:
         return 0
     return 144 * 128000 // 44100 + ((header[2] >> 1) & 1)
 
 
 def check_mp3(audio, context):
-    """跳过 ID3v2 标签，检查音频帧边界，防止把只有标签或截断的响应发布为 MP3。"""
+    """Skip ID3v2 tags and check frame boundaries so tag-only or truncated audio is not published."""
     end = audio.tell()
     audio.seek(0)
     tag = audio.read(10)
     offset = 0
     if tag.startswith(b"ID3"):
         if len(tag) < 10 or max(tag[6:]) >= 128:
-            raise SynthesisError(f"{context} MP3 标签无效")
-        # ID3v2 的大小字段每字节使用 7 位，不包括头部和可选的尾部。
+            raise SynthesisError(f"{context} invalid MP3 tag")
+        # ID3v2 synchsafe size uses 7 bits per byte and excludes the header and optional footer.
         for byte in tag[6:]:
             offset = (offset << 7) | byte
         offset += 20 if tag[3] == 4 and tag[5] & 0x10 else 10
@@ -196,27 +211,27 @@ def check_mp3(audio, context):
     first_frame = offset
     while offset < end:
         header = audio.read(4)
-        # 少数编码器会在最后一帧之后写入固定长度的 ID3v1 标签。
+        # Some encoders append a fixed 128-byte ID3v1 tag after the final audio frame.
         if offset > first_frame and end - offset == 128 and header.startswith(b"TAG"):
             return
         size = mp3_frame_size(header)
         if not size or offset + size > end:
-            raise SynthesisError(f"{context} MP3 音频帧无效或不完整")
+            raise SynthesisError(f"{context} invalid or incomplete MP3 audio frame")
         audio.read(size - 4)
         offset += size
     if offset == first_frame:
-        raise SynthesisError(f"{context} 未收到 MP3 音频帧")
+        raise SynthesisError(f"{context} no MP3 audio frames received")
 
 
 def check_pcm_prefix(block, context):
-    # 裸 PCM 无文件头。连续两帧匹配时才视为 MP3，避免误判单个采样。
+    # Raw PCM has no header. Require two consecutive MP3 frames to avoid single-sample false positives.
     size = mp3_frame_size(block)
     if (
         block.startswith((b"ID3", b"OggS", b"fLaC"))
         or (block.startswith(b"RIFF") and block[8:12] == b"WAVE")
         or (size and mp3_frame_size(block[size : size + 4]))
     ):
-        raise SynthesisError(f"{context} 预期裸 PCM，收到其他格式的音频")
+        raise SynthesisError(f"{context} expected raw PCM, received another audio format")
 
 
 def receive_audio(response, target, fmt):
@@ -236,32 +251,32 @@ def receive_audio(response, target, fmt):
             raise SynthesisError(f"{context} {detail}")
         block = response.read(65536)
         if not block:
-            raise SynthesisError(f"{context} 未收到音频数据")
-        # 部分中转在 HTTP 200 下将错误 JSON 标为二进制响应。裸 PCM 没有文件头可供验证。
+            raise SynthesisError(f"{context} no audio data received")
+        # Some relays return error JSON as binary under HTTP 200; raw PCM has no header to validate.
         prefix = block.removeprefix(b"\xef\xbb\xbf").lstrip()
         if prefix[:16].lower().startswith((b"<!doctype html", b"<html", b"<?xml")):
-            raise SynthesisError(f"{context} 收到网页或 XML，预期音频")
+            raise SynthesisError(f"{context} received HTML or XML instead of audio")
         if prefix.startswith((b"{", b"[")):
             detail = error_detail(prefix, require_json=True)
             if detail is not None:
                 raise SynthesisError(f"{context} {detail}")
             if prefix[1:].lstrip().startswith((b'"error"', b'"detail"', b'"message"')):
-                raise SynthesisError(f"{context} 收到不完整的 JSON 错误响应")
+                raise SynthesisError(f"{context} received an incomplete JSON error response")
         if fmt == "pcm":
             check_pcm_prefix(block, context)
         while block:
             target.write(block)
             block = response.read(65536)
     except (OSError, http.client.HTTPException) as exc:
-        raise SynthesisError(f"{context} 音频传输失败，{exc}") from exc
+        raise SynthesisError(f"{context} audio transfer failed: {exc}") from exc
     if response.length or (fmt == "pcm" and target.tell() % 2):
-        raise SynthesisError(f"{context} 音频数据不完整")
+        raise SynthesisError(f"{context} incomplete audio data")
     if fmt == "mp3":
         check_mp3(target, context)
 
 
 def publish_audio(pending, out):
-    """优先原子发布。在不支持硬链接的卷上独占创建目标文件。"""
+    """Prefer atomic hard-link publication; fall back to exclusive file creation when unsupported."""
     try:
         os.link(pending, out)
         return
@@ -284,13 +299,15 @@ def publish_audio(pending, out):
 
 def synthesize(args, provider, config):
     if len(args.content) > LIMITS[provider]:
-        raise SynthesisError(f"{provider} 单次最多 {LIMITS[provider]} 字符（含标签），请分段提交")
+        raise SynthesisError(
+            f"{provider} allows at most {LIMITS[provider]} characters (including tags); split the input"
+        )
     url, headers, body = build_request(args, provider, config)
     connection = http.client.HTTPSConnection if url.scheme == "https" else http.client.HTTPConnection
     path = url.path + ("?" + url.query if url.query else "")
     out = args.output or Path(tempfile.gettempdir()) / f"elevenlabs-tts-{uuid.uuid4().hex}.mp3"
     if os.path.lexists(out):
-        raise SynthesisError(f"目标已存在，请另选文件名 {out}")
+        raise SynthesisError(f"Output path already exists; choose a different filename: {out}")
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent, suffix=".part") as directory:
         pending = Path(directory) / "audio"
@@ -313,13 +330,13 @@ def main(argv=None):
         out = synthesize(args, provider, config)
     except (SynthesisError, OSError, http.client.HTTPException, ValueError, OverflowError) as exc:
         message = str(exc)
-        # 先脱敏再截断，避免在截断处暴露部分凭据。
+        # Redact secrets before truncating so partial credentials cannot leak at the cutoff.
         for secret in sorted(config.values(), key=len, reverse=True):
             if secret:
                 message = message.replace(secret, "***")
-        print(f"合成失败，{' '.join(message.split())[:500]}", file=sys.stderr)
+        print(f"Synthesis failed: {' '.join(message.split())[:500]}", file=sys.stderr)
         return 1
-    print(f"合成成功，{provider}，Eleven v4 Turbo，{FORMATS[args.format]}", file=sys.stderr)
+    print(f"Synthesis succeeded: {provider}, Eleven v4 Turbo, {FORMATS[args.format]}", file=sys.stderr)
     print(out)
     return 0
 
